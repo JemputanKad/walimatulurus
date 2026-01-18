@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="ms" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Walimatul Urus: Syahrul & Alya</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Great+Vibes&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'emerald-deep': '#1B4D3E',
+                        'emerald-light': '#2D6A58',
+                        'sage-bg': '#F0F5F1',
+                        'gold-accent': '#D4AF37',
+                        'gold-shimmer': '#F9E29C',
+                    },
+                    fontFamily: {
+                        'script': ['"Great Vibes"', 'cursive'],
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'display': ['"Cinzel"', 'serif'],
+                        'body': ['"Montserrat"', 'sans-serif'],
+                    },
+                    animation: {
+                        'twinkle': 'twinkle 3s infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        twinkle: {
+                            '0%, 100%': { opacity: 0.3, transform: 'scale(0.8)' },
+                            '50%': { opacity: 1, transform: 'scale(1.2)' },
+                        },
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* --- DOOR ANIMATION STYLES --- */
+        .door-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .door-panel {
+            position: absolute;
+            top: 0;
+            width: 50%;
+            height: 100%;
+            /* KEMBALIKAN KE ASAL: Warna Hijau Emerald + Grid Pattern */
+            background-color: #1B4D3E; 
+            background-image: 
+                linear-gradient(rgba(0,0,0,0.2) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0,0,0,0.2) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transition: transform 1.5s cubic-bezier(0.4, 0.0, 0.2, 1);
+            z-index: 101;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: auto;
+        }
+
+        .door-left { 
+            left: 0; 
+            border-right: 2px solid #D4AF37; /* Garis emas di tengah */
+        }
+        
+        .door-right { 
+            right: 0; 
+            border-left: 2px solid #D4AF37; /* Garis emas di tengah */
+        }
+
+        /* Gelapkan sikit gambar pintu supaya teks nampak */
+        .door-panel::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: rgba(0,0,0,0.1);
+            z-index: -1;
+        }
+
+        /* Door Handles */
+        .door-handle {
+            width: 12px;
+            height: 120px;
+            background: linear-gradient(to bottom, #D4AF37, #F9E29C, #D4AF37);
+            border-radius: 6px;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.5);
+            position: absolute;
+            z-index: 10;
+        }
+        
+        .door-left .door-handle { right: 20px; }
+        .door-right .door-handle { left: 20px; }
+
+        .doors-open .door-left { transform: translateX(-100%); }
+        .doors-open .door-right { transform: translateX(100%); }
+        
+        /* Button Buka Pintu */
+        .open-btn-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 102;
+            transition: opacity 0.5s;
+            text-align: center;
+            width: 100%;
+            pointer-events: auto;
+        }
+        
+        .doors-open .open-btn-container { opacity: 0; pointer-events: none; }
+
+        /* --- BACKGROUND SCENE (Inside) --- */
+        .glasshouse-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* Gambar Kedua (Latar Belakang Dalam) */
+            background-image: url('https://i.postimg.cc/WzJC0tMY/488863758_641655155284924_7584165512503557077_n.jpg'); 
+            background-size: cover;
+            background-position: center;
+            z-index: -1;
+        }
+        
+        .glasshouse-overlay {
+            position: absolute; inset: 0;
+            background: linear-gradient(to bottom, rgba(27, 77, 62, 0.2), rgba(255,255,255,0.92) 85%);
+        }
+
+        /* Fairy Lights */
+        .fairy-light {
+            position: absolute;
+            top: 0;
+            width: 4px;
+            height: 4px;
+            background: #F9E29C;
+            border-radius: 50%;
+            box-shadow: 0 0 10px 2px #F9E29C;
+            animation: twinkle 4s infinite;
+        }
+
+        .couple-illustration {
+            mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+        }
+
+    </style>
+</head>
+<body class="bg-sage-bg text-emerald-deep font-body overflow-x-hidden">
+
+    <!-- Audio -->
+    <audio id="bg-music" loop>
+        <!-- Tukar src="nama-lagu.mp3" di sini -->
+        <source src="lagusatushaf.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- Music Control -->
+    <div class="fixed top-5 right-5 z-[50]">
+        <button id="music-toggle" class="w-10 h-10 rounded-full bg-emerald-deep/80 text-white flex items-center justify-center shadow-lg transition hover:bg-emerald-deep border border-gold-accent">
+            <i data-lucide="music" class="w-5 h-5"></i>
+        </button>
+    </div>
+
+    <!-- === DOOR ANIMATION SECTION === -->
+    <div id="door-wrapper" class="door-container">
+        <!-- Pintu Kiri -->
+        <div class="door-panel door-left">
+            <div class="door-handle"></div>
+        </div>
+        
+        <!-- Pintu Kanan -->
+        <div class="door-panel door-right">
+            <div class="door-handle"></div>
+        </div>
+
+        <!-- Tombol Buka -->
+        <div class="open-btn-container px-4">
+            <p class="text-white/90 font-display tracking-[0.3em] uppercase mb-4 text-xs md:text-sm drop-shadow-md">Undangan Perkahwinan</p>
+            <h1 class="text-white font-script text-5xl md:text-7xl mb-8 drop-shadow-lg">Syahrul & Alya</h1>
+            
+            <button onclick="openDoors()" class="bg-black/30 backdrop-blur-md border border-white/50 text-white px-8 py-3 rounded-full font-serif italic tracking-widest hover:bg-white/20 transition shadow-[0_0_15px_rgba(255,255,255,0.3)] animate-pulse">
+                Buka Pintu
+            </button>
+        </div>
+    </div>
+
+    <!-- === MAIN CONTENT (Inside) === -->
+    
+    <div class="glasshouse-bg">
+        <div class="glasshouse-overlay"></div>
+        <div id="lights-container" class="absolute inset-0 w-full h-1/2 overflow-hidden pointer-events-none"></div>
+    </div>
+
+    <main class="relative z-10 min-h-screen flex flex-col items-center pt-10 pb-20 px-4">
+        
+        <!-- Decoration Top -->
+        <div class="w-full max-w-md border-t border-r border-l border-emerald-deep/30 rounded-t-full h-20 absolute top-0 pointer-events-none"></div>
+
+        <!-- Hero Card -->
+        <div class="text-center w-full max-w-lg mt-4 animate-float">
+            <p class="font-display text-emerald-deep/70 tracking-widest text-xs uppercase mb-2">Sabtu, 20 Dis 2026</p>
+            <h1 class="font-script text-6xl md:text-8xl text-emerald-deep drop-shadow-sm mb-2">Syahrul</h1>
+            <span class="font-serif text-4xl text-gold-accent italic">&</span>
+            <h1 class="font-script text-6xl md:text-8xl text-emerald-deep drop-shadow-sm mb-6">Alya</h1>
+            
+            <!-- Illustration -->
+            <div class="relative w-64 h-80 mx-auto mt-6">
+                <div class="absolute -inset-4 border-2 border-gold-accent/40 rounded-t-full"></div>
+                <div class="w-full h-full rounded-t-full overflow-hidden bg-emerald-100 shadow-xl relative">
+                    <img src="https://images.unsplash.com/photo-1623696272583-4923e20d2d32?q=80&w=1000&auto=format&fit=crop" 
+                         class="w-full h-full object-cover couple-illustration opacity-90 hover:scale-110 transition duration-1000" 
+                         alt="Couple Illustration">
+                </div>
+            </div>
+        </div>
+
+        <!-- Scrolling Content -->
+        <div class="w-full max-w-2xl bg-white/60 backdrop-blur-md rounded-2xl shadow-xl mt-12 p-8 border border-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 p-4 opacity-10">
+                <i data-lucide="flower" class="w-24 h-24 text-emerald-deep"></i>
+            </div>
+
+            <div class="text-center mb-10">
+                <img src="https://upload.wikimedia.org/wikipedia/commons/2/27/Basmala.svg" alt="Bismillah" class="w-32 mx-auto mb-6 opacity-60 filter brightness-0 invert-0 sepia-1 hue-rotate-90 saturate-50">
+                <p class="font-serif italic text-emerald-deep/80 leading-relaxed mb-4">
+                    "Assalamualaikum Warahmatullahi Wabarakatuh"
+                </p>
+                <p class="text-sm text-gray-600 font-light leading-relaxed">
+                    Dengan penuh rasa kesyukuran, kami menjemput Dato'/Datin/Tuan/Puan ke majlis perkahwinan anakanda kami:
+                </p>
+            </div>
+
+            <div class="text-center space-y-8 mb-12">
+                <div>
+                    <h3 class="font-display font-bold text-emerald-deep text-lg">Syahrul Munir Bin Sobri</h3>
+                    <p class="text-xs text-gray-500 uppercase tracking-wide">Dengan Pasangannya</p>
+                    <h3 class="font-display font-bold text-emerald-deep text-lg">Nur Alya Imanina Binti</h3>
+                </div>
+            </div>
+
+            <!-- Details -->
+            <div class="bg-emerald-deep/5 rounded-xl p-6 mb-10 border border-emerald-deep/10">
+                <div class="grid grid-cols-1 gap-6 text-center">
+                    <div class="flex flex-col items-center">
+                        <div class="w-10 h-10 bg-emerald-deep text-white rounded-full flex items-center justify-center mb-2 shadow-md">
+                            <i data-lucide="calendar" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-serif font-bold text-emerald-deep">Sabtu, 20 Dis 2026</h4>
+                        <p class="text-xs text-gray-500">10 Jamadilakhir 1448H</p>
+                    </div>
+                    <div class="flex flex-col items-center border-t border-emerald-deep/10 pt-4">
+                        <div class="w-10 h-10 bg-emerald-deep text-white rounded-full flex items-center justify-center mb-2 shadow-md">
+                            <i data-lucide="map-pin" class="w-5 h-5"></i>
+                        </div>
+                        <h4 class="font-serif font-bold text-emerald-deep">Dewan Sekolah Syed Omar</h4>
+                        <p class="text-xs text-gray-500 px-8">Sungai Petani</p>
+                        
+                        <div class="flex gap-3 mt-4">
+                            <a href="#" class="px-4 py-2 bg-white border border-emerald-deep text-emerald-deep rounded-lg text-xs font-bold hover:bg-emerald-deep hover:text-white transition">Waze</a>
+                            <a href="#" class="px-4 py-2 bg-white border border-emerald-deep text-emerald-deep rounded-lg text-xs font-bold hover:bg-emerald-deep hover:text-white transition">Maps</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Countdown -->
+            <div class="text-center mb-10">
+                <p class="font-script text-3xl text-gold-accent mb-4">Menghitung Hari</p>
+                <div class="flex justify-center gap-4 text-emerald-deep">
+                    <div class="bg-white p-2 w-16 rounded shadow border border-emerald-100"><span id="d" class="text-xl font-bold block">00</span><span class="text-[10px] uppercase">Hari</span></div>
+                    <div class="bg-white p-2 w-16 rounded shadow border border-emerald-100"><span id="h" class="text-xl font-bold block">00</span><span class="text-[10px] uppercase">Jam</span></div>
+                    <div class="bg-white p-2 w-16 rounded shadow border border-emerald-100"><span id="m" class="text-xl font-bold block">00</span><span class="text-[10px] uppercase">Minit</span></div>
+                </div>
+            </div>
+
+            <!-- RSVP -->
+            <div class="text-center border-t border-gray-200 pt-8">
+                <a href="https://wa.me/601129809518" class="inline-block w-full py-3 bg-emerald-deep text-white font-display tracking-widest text-sm rounded-lg hover:bg-emerald-light transition shadow-lg">
+                    Sahkan Kehadiran (RSVP)
+                </a>
+            </div>
+
+        </div>
+
+        <footer class="mt-12 text-center text-emerald-deep/40 text-[10px]">
+            <p>Created with Love | Syahrul & Alya Wedding 2026</p>
+        </footer>
+    </main>
+
+    <script>
+        lucide.createIcons();
+
+        // 1. Fairy Lights
+        const lightContainer = document.getElementById('lights-container');
+        for (let i = 0; i < 20; i++) {
+            const light = document.createElement('div');
+            light.classList.add('fairy-light');
+            light.style.left = Math.random() * 100 + '%';
+            light.style.top = (Math.random() * 20) + '%';
+            light.style.animationDelay = (Math.random() * 2) + 's';
+            lightContainer.appendChild(light);
+        }
+
+        // 2. Door Logic
+        function openDoors() {
+            const doorWrapper = document.getElementById('door-wrapper');
+            const bgMusic = document.getElementById('bg-music');
+            const musicBtn = document.getElementById('music-toggle');
+
+            doorWrapper.classList.add('doors-open');
+            bgMusic.play().catch(() => console.log('Autoplay prevented'));
+            musicBtn.innerHTML = '<i data-lucide="pause" class="w-5 h-5"></i>';
+        }
+
+        // 3. Music Toggle
+        const musicBtn = document.getElementById('music-toggle');
+        const bgMusic = document.getElementById('bg-music');
+        
+        musicBtn.addEventListener('click', () => {
+            if (bgMusic.paused) {
+                bgMusic.play();
+                musicBtn.innerHTML = '<i data-lucide="pause" class="w-5 h-5"></i>';
+            } else {
+                bgMusic.pause();
+                musicBtn.innerHTML = '<i data-lucide="play" class="w-5 h-5 pl-0.5"></i>';
+            }
+        });
+
+        // 4. Timer
+        const weddingDate = new Date("Dec 20, 2026 10:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const distance = weddingDate - now;
+            if (distance > 0) {
+                document.getElementById('d').innerText = Math.floor(distance / (1000 * 60 * 60 * 24));
+                document.getElementById('h').innerText = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('m').innerText = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            }
+        }, 1000);
+    </script>
+</body>
+</html>
